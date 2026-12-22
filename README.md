@@ -2,7 +2,7 @@
     <h1>GW-Dreamer</h1>
 </div>
 
-Code for the paper [Multimodal dreaming: a global workspace approach to world model-based reinforcement learning](https://ieeexplore.ieee.org/abstract/document/11826517) (Maytié, Bertin Johannet and Van Rullen, IEEE Transactions on Neural Networks and Learning Systems, 2026).
+Code for the paper [Multimodal dreaming: a global workspace approach to world model-based reinforcement learning](https://ieeexplore.ieee.org/abstract/document/11826517) (Maytié, Bertin Johannet and VanRullen, IEEE Transactions on Neural Networks and Learning Systems, 2026).
 
 GW-Dreamer is a [DreamerV3](https://arxiv.org/abs/2301.04104)-style agent whose world model works on the latent state of a multimodal **Global Workspace** (GW) built with [Shimmer](https://github.com/ruflab/shimmer). The GW fuses a visual and an attribute (state) modality, and is either pretrained and frozen, or trained end-to-end with the agent.
 

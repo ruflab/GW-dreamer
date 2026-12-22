@@ -1,0 +1,165 @@
+wandb:
+    enabled: True  # Set to true to log your training to wandb
+    save_dir: "./wandb"
+    project: "dreamerv3"
+    entity: ""
+
+device: cuda
+
+dreamer:
+
+  imag_length: 16
+  horizon: 333
+  return_lambda: 0.95
+  return_lambda_replay: 0.98
+  actent: 3e-4
+  slowreg: 1.0
+  train_gw: True
+  discount: 0.99
+  loss_scales:
+    recon: 1.0
+    reward: 1.0
+    cont: 1.0
+    actor: 1.0
+    critic: 1.0
+    replay_critic: 0.
+    gw: 1.0
+
+  model:
+    world_model:
+      gw_linear: True
+      dynamic:
+        deter: 64
+        hidden: 32
+        gru: 'gru'
+        act_size: 7
+      rew:
+        dist: 'twohot'
+        inputs: ['deter', 'gw']
+        in_dim: 74  # deter + GW latent_dim
+        out_dim: 255
+        layers: 2
+        units: 256
+      cont:
+        dist: 'binary'
+        inputs: ['deter', 'gw']
+        in_dim: 74  # deter + GW latent_dim
+        out_dim: 1
+        layers: 2
+        units: 256
+    actor_critic:
+      layers: 3
+      units: 512
+      inputs: ['deter', 'gw']
+      actor:
+        unimix_ratio: 0.001
+        out_dim: 7
+        act_dist_disc: 'onehot'
+        act_dist_cont: 'normal'
+      critic:
+        dist: 'twohot'
+        out_dim: 255
+
+    imag_len: 16
+
+    use_amp: True
+
+    rew_coef: 1.
+
+  training:
+    train_wm: True
+    train_gw: True
+    expl_until: 200_000
+    entropy_reg: 0.0001
+    nb_train_first: 100
+    lr: 3e-4
+    lrs:
+      actor: 3e-4
+      critic: 3e-4
+      wm: 3e-4
+      gw: 1e-3
+    gw_lr_scheduler:
+      start: 1e-4
+      max: 1e-4
+      min: 1e-4
+    optimizer: 'adam'
+
+    rdm_data_size: 1_500
+    buffer_size: 10_000
+    n_env_steps_btwn_train: 16
+    nb_total_env_steps: 100_000
+    nb_agt_steps: 1
+    batch_size: 16
+    sequence_length: 65
+    eval_every: 100_000
+    log_img_every: 5_000
+
+shimmer:
+  dataset:
+    path: ""
+
+  domains:
+    - checkpoint_path: checkpoints/simple_shapes-2mglx75j/epoch=2832.ckpt
+      domain_type: v_latents
+      args:
+        num_channels: 3
+        ae_dim: 512
+        latent_dim: 10
+        beta: 0.1
+    - checkpoint_path: checkpoints/simple_shapes-aun71fza/epoch=357.ckpt
+      domain_type: attr
+
+  domain_modules:
+    attribute:
+        nullify_rotation: false
+    v_latents:
+        color_blind: false
+        num_channels: 3
+        ae_dim: 512
+        latent_dim: 10
+        beta: 0.1
+
+  domain_data_args:
+        v_latents:
+            presaved_path: vae_v_shimmer_2mglx75j.npy
+
+  domain_proportions:
+    -   domains: ["attr"]
+        proportion: 1.0
+    -   domains: ["v"]
+        proportion: 1.0
+    -   domains: ["v", "attr"]
+        proportion: 1.0
+
+  training:
+    optim:
+        lr: 1e-4
+        weight_decay: 1e-6
+        max_lr: 3e-4
+        start_lr: 1e-4
+        end_lr: 1e-4
+        pct_start: 0.2
+
+  global_workspace:
+
+    checkpoint: checkpoints/GW_smze30ts/epoch=4106.ckpt
+
+    is_variational: false
+    var_contrastive_loss: false
+    use_fusion_model: true
+
+    latent_dim: 10
+
+    loss_coefficients:
+        cycles: 1.
+        demi_cycles: 1.
+        translations: 1.
+        contrastives: 0.01
+
+    encoders:
+        hidden_dim: 64
+        n_layers: 3
+
+    decoders:
+        hidden_dim: 64
+        n_layers: 3

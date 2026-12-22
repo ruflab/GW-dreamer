@@ -1,0 +1,38 @@
+training:
+    optim:
+        lr: 3e-4
+        weight_decay: 1e-6
+        max_lr: 1e-3
+        start_lr: 8e-4
+        end_lr: 8e-4
+        pct_start: 0.2
+
+    max_steps: 300000
+
+logging:
+    log_val_medias_every_n_epochs: 50
+    log_train_medias_every_n_epochs: 50
+    filter_images:
+        - pred_trans_attr_to_attr
+        - pred_trans_v_latents_to_v_latents
+        - pred_trans_t_to_t
+        - pred_trans_attr_to_v_latents
+        - pred_trans_attr_to_t
+        - pred_trans_t_to_v_latents
+        - pred_trans_t_to_attr
+        - pred_trans_v_latents_to_attr
+        - pred_trans_v_latents_to_t
+        - pred_cycle_v_latents_to_attr
+        - pred_cycle_v_latents_to_t
+        - pred_cycle_t_to_attr
+        - pred_cycle_t_to_v_latents
+        - pred_cycle_attr_to_v_latents
+        - pred_cycle_attr_to_t
+
+domain_proportions: 
+    -   domains: ["attr"]
+        proportion: 1.0
+    -   domains: ["v"]
+        proportion: 1.0
+    -   domains: ["v", "attr"]
+        proportion: 1.0

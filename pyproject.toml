@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gw-dreamer-robodesk"
+version = "0.1.0"
+description = "Dreamer agent for RoboDesk using Global Workspace architecture"
+authors = [
+    { name = "Leopold Maytie", email = "leopold.maytie@cnrs.fr" },
+]
+dynamic = ["dependencies"]
+
+[tool.setuptools]
+package-dir = { "" = "." }
+
+[tool.setuptools.packages.find]
+include = ["gw_dreamer*"]

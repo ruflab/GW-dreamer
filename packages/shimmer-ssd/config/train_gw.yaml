@@ -1,0 +1,79 @@
+training:
+    optim:
+        lr: 1e-4
+        weight_decay: 1e-6
+        max_lr: 3e-4
+        start_lr: 1e-4
+        end_lr: 1e-4
+        pct_start: 0.2
+
+    max_steps: 100000
+
+    batch_size: 2056
+    num_workers: 16
+
+    precision: "32" #"16-mixed" #32
+    float32_matmul_precision: "highest" #"medium" # "highest"
+
+logging:
+    log_val_medias_every_n_epochs: 50
+    log_train_medias_every_n_epochs: 50
+    filter_images:
+        - pred_trans_attr_to_attr
+        - pred_trans_v_latents_to_v_latents
+        - pred_trans_t_to_t
+        - pred_trans_attr_to_v_latents
+        - pred_trans_attr_to_t
+        - pred_trans_t_to_v_latents
+        - pred_trans_t_to_attr
+        - pred_trans_v_latents_to_attr
+        - pred_trans_v_latents_to_t
+        - pred_cycle_v_latents_to_attr
+        - pred_cycle_v_latents_to_t
+        - pred_cycle_t_to_attr
+        - pred_cycle_t_to_v_latents
+        - pred_cycle_attr_to_v_latents
+        - pred_cycle_attr_to_t
+        - pred_trans_t_latents_to_t_latents
+        - pred_trans_attr_to_t_latents
+        - pred_trans_t_latents_to_v_latents
+        - pred_trans_t_latents_to_attr
+        - pred_trans_v_latents_to_t_latents
+        - pred_cycle_v_latents_to_t_latents
+        - pred_cycle_t_latents_to_attr
+        - pred_cycle_t_latents_to_v_latents
+        - pred_cycle_attr_to_t_latents
+
+domains:
+    - checkpoint_path: "#{default_root_dir}/checkpoints/pretrained/domain_attr.ckpt"
+      domain_type: attr
+      args:
+          n_unpaired: "#{domain_data_args.attr.n_unpaired}"
+    - checkpoint_path: "#{default_root_dir}/pretrained/domain_v.ckpt"
+      domain_type: v_latents
+
+domain_data_args:
+    v_latents:
+        presaved_path: vae_v_shimmer.npy
+    #attr:
+    #    n_unpaired: 0
+
+domain_proportions: 
+    -   domains: ["v", "t"]  # paired passes uses 100% of the available data
+        proportion: 1.0
+    
+    #-   domains: ["v"]  # unimodal visual passes use 100% of the available data 
+    #    proportion: 1.0
+    #-   domains: ["attr"]  # unimodal text passes use 100% of the available data
+    #    proportion: 1.0
+    #-   domains: ["v", "attr"]  # paired passes uses 100% of the available data
+    #    proportion: 0.1
+
+    #-   domains: ["attr"]  # unimodal text passes use 100% of the available data
+    #    proportion: 1.0
+    #-   domains: ["v", "attr"]  # paired passes uses 100% of the available data
+    #    proportion: 1.0
+    #-   domains: ["t", "attr"]  # paired passes uses 100% of the available data
+    #    proportion: 1.0
+    #-   domains: ["v", "t", "attr"]  # paired passes uses 100% of the available data
+    #    proportion: 1.0

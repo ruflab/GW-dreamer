@@ -1,0 +1,14 @@
+This package is a modified copy of RoboDesk (https://github.com/google-research/robodesk,
+commit a8edde3), Copyright Google LLC, licensed under the Apache License 2.0 (see LICENSE).
+
+Modifications made for GW-Dreamer, in robodesk/robodesk.py:
+- Ported from the `gym` API to the `gymnasium` API (`reset` returns `(obs, info)`,
+  `step` returns `(obs, reward, terminated, truncated, info)`).
+- Added a `seed` argument; `reset` reseeds numpy's global RNG with it.
+- Added a 128x128 `big_image` observation and a `success` entry in `info`.
+- `qpos_objects` now returns object positions (the original returned velocities)
+  and its observation space has shape (29,).
+- Observations are cast to float32.
+- Replaced `Image.ANTIALIAS` (removed in Pillow 10) with `Image.LANCZOS`.
+
+The assets (robodesk/assets) are unchanged.

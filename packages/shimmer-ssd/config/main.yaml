@@ -1,0 +1,85 @@
+# Path where we save checkpoints
+default_root_dir: "./checkpoints"
+
+
+dataset:
+    # Path to the simple-shapes-dataset
+    path: "data/SimpleShapes"
+
+
+wandb:
+    enabled: true  # Set to true to log your training to wandb
+    save_dir: "./wandb"
+    project: "shimmer-ssd"
+    entity: ""
+
+
+# Config for the dataloader
+domain_data_args:
+    v_latents:
+        presaved_path: domain_v_2mglx75j.npy
+
+
+# Config for the domain modules
+domain_modules:
+    visual:
+        color_blind: false
+        num_channels: 3
+        ae_dim: 512
+        latent_dim: 10
+        beta: 0.1
+    
+    attribute:
+        nullify_rotation: false
+        latent_dim: 10  # (type: int)
+        hidden_dim: 64  # (type: int)
+        beta: 0.05  # (type: float)
+
+
+# Proportion used for each group of domain
+# Possible options are "v", "attr", "t"
+domain_proportions: 
+    #-   domains: ["v"]  # paired passes uses 100% of the available data
+    #    proportion: 1.0 #0.1
+    #-   domains: ["attr"]  # paired passes uses 100% of the available data
+    #    proportion: 1.0 #0.1
+    -   domains: ["v", "attr"]  # paired passes uses 100% of the available data
+        proportion: 1.0 #0.1
+
+
+# Selected domains for this run
+domains:
+    - checkpoint_path: "checkpoints/simple_shapes-2mglx75j/epoch=2832.ckpt"
+      domain_type: v_latents
+    - checkpoint_path: "checkpoints/simple_shapes-aun71fza/epoch=357.ckpt"
+      domain_type: attr
+
+global_workspace:
+
+    is_variational: false
+    var_contrastive_loss: false
+    use_fusion_model: true
+
+    checkpoint: ""
+
+    # Dimension of the global workspace
+    latent_dim: 10 #32 16
+
+    # Coefficients of the various losses
+    loss_coefficients:
+        cycles: 1.0
+        contrastives: 0.01
+        demi_cycles: 1.0
+        translations: 1.0
+        fused: 1.0
+
+    encoders:
+        hidden_dim: 64
+        n_layers: 3
+
+    decoders:
+        hidden_dim: 64
+        n_layers: 3
+      
+
+

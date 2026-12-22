@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "RL_Simple_Shapes"
+version = "0.0.1"
+description = "Gymnasium environment for the Simple Shapes reinforcement learning task"
+authors = [
+    { name = "Léopold Maytié" },
+]
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "gymnasium",
+    "numpy",
+    "torch",
+    "torchvision",
+    "matplotlib",
+    "pillow",
+    "pygame",
+    "opencv-python",
+]
+
+[tool.setuptools]
+packages = ["RL_Simple_Shapes"]

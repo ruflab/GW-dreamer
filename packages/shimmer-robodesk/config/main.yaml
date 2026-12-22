@@ -1,0 +1,105 @@
+# Path where we save checkpoints
+default_root_dir: "./checkpoints"
+
+
+dataset:
+    # Path to the simple-shapes-dataset
+    path: "data/Robodesk/combined_data"
+
+
+wandb:
+    enabled: true  # Set to true to log your training to wandb
+    save_dir: "./wandb"
+    project: "dreamerv3_gw"
+    entity: ""
+
+
+# Config for the dataloader
+domain_data_args:
+    v_latents:
+        presaved_path: domain_v.npy
+
+
+# Config for the domain modules
+domain_modules:
+    text:
+        vocab_path: ./tokenizer/vocab.json
+        merges_path: ./tokenizer/merges.txt
+
+
+# Proportion used for each group of domain
+# Possible options are "v", "attr", "t"
+domain_proportions: 
+    -   domains: ["v"]  # unimodal visual passes use 100% of the available data 
+        proportion: 1.0
+    -   domains: ["attr"]  # unimodal text passes use 100% of the available data
+        proportion: 1.0
+    -   domains: ["v", "attr"]  # unimodal text passes use 100% of the available data
+        proportion: 1.0
+
+
+# Selected domains for this run
+domains:
+    - checkpoint_path: None
+      domain_type: v_dinov2
+    - checkpoint_path: None
+      domain_type: raw_attr
+
+
+domain_modules:
+  visual:
+    # Num channels of image to configure the VAE
+    num_channels: 3  # (type: int)
+
+    # AE hidden dim
+    ae_dim: 512  # (type: int)
+
+    # Latent dim of the VAE
+    latent_dim: 40  # (type: int)
+
+    # Beta for betaVAE
+    beta: 0.1  # (type: float)
+
+    # Whether the model is color blind.
+    # It adds a transform on the dataset that averages all color channels.
+    # [NOTE] This only works when using the "v" domain and not "v_latents" where
+    # visual latent representations are already extracted. In that case, use a different
+    # presaved-path in `domain_args`.
+    color_blind: false  # (type: bool)
+
+  attribute:
+    # Latent dim of the VAE
+    latent_dim: 76  # (type: int)
+
+    # Hidden dim of the AE (encoders and decoders)
+    hidden_dim: 512  # (type: int)
+
+    # For betaVAE
+    beta: 0.01  # (type: float)
+
+
+
+global_workspace:
+    # Dimension of the global workspace
+    latent_dim: 76
+
+    use_fusion_model: true
+
+    # Coefficients of the various losses
+    loss_coefficients:
+        cycles: 1.0
+        contrastives: 0.001
+        demi_cycles: 1.0
+        translations: 0.5
+
+    # Global Workspace encoder settings
+    encoders:
+        hidden_dim: 256
+        n_layers: 2
+
+    decoders:
+        hidden_dim: 256
+        n_layers: 2
+      
+
+

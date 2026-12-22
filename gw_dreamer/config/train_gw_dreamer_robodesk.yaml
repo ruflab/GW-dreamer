@@ -1,0 +1,155 @@
+wandb:
+    enabled: True  # Set to true to log your training to wandb
+    save_dir: "./wandb"
+    project: "dreamerv3"
+    entity: ""
+
+device: cuda
+
+task: 'push_green'  # task names are listed in packages/robodesk/robodesk/robodesk.py
+
+dreamer:
+
+  actor_dist_disc: 'onehot'
+  actor_dist_cont: 'normal'
+  imag_length: 16
+  horizon: 333
+  return_lambda: 0.95
+  return_lambda_replay: 0.98
+  discount: 0.99
+  actent: 3e-4
+  slowreg: 1.0
+  loss_scales:
+    recon: 0.5
+    reward: 1.0
+    cont: 1.0
+    actor: 1.0
+    critic: 1.0
+    replay_critic: 0.
+
+  model:
+    world_model:
+      dynamic:
+        deter: 1024
+        hidden: 512
+        gru: 'gru'
+        act_size: 7
+      rew:
+        dist: 'twohot'
+        inputs: ['deter', 'gw']
+        in_dim: 1100  # deter + GW latent_dim
+        out_dim: 255
+        layers: 2
+        units: 256
+      cont:
+        dist: 'binary'
+        inputs: ['deter', 'gw']
+        in_dim: 1100  # deter + GW latent_dim
+        out_dim: 1
+        layers: 2
+        units: 256
+    actor_critic:
+      layers: 3
+      units: 512
+      inputs: ['deter', 'gw']
+      actor:
+        unimix_ratio: 0.001
+        out_dim: 5
+        act_dist_disc: 'onehot'
+        act_dist_cont: 'normal'
+      critic:
+        dist: 'twohot'
+        out_dim: 255
+
+    imag_len: 16
+
+    use_amp: True
+
+    rew_coef: 1.
+
+  training:
+    train_wm: True
+    train_cont: False
+    train_gw: False
+    expl_until: 200_000
+    entropy_reg: 0.0001
+    nb_train_first: 100
+    lrs:
+      actor: 3e-4
+      critic: 3e-4
+      wm: 3e-4
+      gw: 1e-3
+    gw_lr_scheduler:
+      start: 1e-4
+      max: 1e-4
+      min: 1e-4
+    optimizer: 'adam'
+
+    rdm_data_size: 1_500
+    buffer_size: 100_000
+    n_env_steps_btwn_train: 16
+    nb_total_env_steps: 1_500_000
+    nb_agt_steps: 1
+    batch_size: 16
+    sequence_length: 65
+    eval_every: 100_000
+    log_img_every: 5_000
+
+shimmer:
+  dataset:
+    path: "data/Robodesk/combined_data"
+
+  domains:
+    - checkpoint_path: "packages/shimmer-robodesk/checkpoints/dreamerv3_gw-0vk3wlvn_tmp/epoch=209.ckpt"
+      domain_type: v_latents
+    - checkpoint_path: "packages/shimmer-robodesk/checkpoints/dreamerv3_gw-datf4s0q/epoch=100.ckpt"
+      domain_type: attr
+
+  domain_modules:
+    visual:
+        num_channels: 3  # (type: int)
+        ae_dim: 1024     # (type: int)
+        latent_dim: 40   # (type: int)
+        beta: 0.01       # (type: float)
+
+    attribute:
+        latent_dim: 76  # (type: int)
+        hidden_dim: 512  # (type: int)
+        beta: 0.01  # (type: float)
+
+  domain_data_args:
+    v_latents:
+        presaved_path: domain_v.npy
+    attr:
+        no_vel_robot: false
+        no_vel_objects: false
+
+  domain_proportions:
+    -   domains: ["attr"]
+        proportion: 1.0
+    -   domains: ["v"]
+        proportion: 1.0
+    -   domains: ["v", "attr"]
+        proportion: 1.0
+
+
+  global_workspace:
+    use_fusion_model: true
+
+    checkpoint: 'packages/shimmer-robodesk/checkpoints/dreamerv3_gw-sut08ogb/epoch=151.ckpt'
+
+    latent_dim: 76
+
+    loss_coefficients:
+        cycles: 1.0
+        contrastives: 0.001
+        demi_cycles: 1.0
+        translations: 1.0
+
+    encoders:
+        hidden_dim: 512
+        n_layers: 2
+
+    decoders:
+        hidden_dim: 512
+        n_layers: 2
